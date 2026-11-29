@@ -16,6 +16,7 @@ export type AccountReport = {
 
 export type AccountProfile = {
   displayName: string
+  email?: string
   initials: string
   memberSince: string
   contributorStatus: ContributorStatus
@@ -34,6 +35,7 @@ export function getReportCommunityStatus(feedback: CommunityReportFeedback): Rep
 
 export const demoAccount: AccountProfile = {
   displayName: 'Nguyễn An',
+  email: 'nguyen.an@demo.local',
   initials: 'NA',
   memberSince: 'Tham gia tháng 8, 2025',
   contributorStatus: 'verified',

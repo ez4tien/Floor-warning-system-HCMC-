@@ -1,4 +1,12 @@
 import { demoAccount, getReportCommunityStatus } from './account-data'
+import type { AccountProfile } from './account-data'
+import AccountAuth from './AccountAuth'
+
+type AccountPageProps = {
+  account: AccountProfile | null
+  onAuthenticate: (account: AccountProfile) => void
+  onLogout: () => void
+}
 
 function VerifiedMark() {
   return (
@@ -29,8 +37,9 @@ function AccountSettingIcon({ kind }: { kind: 'bell' | 'shield' | 'settings' }) 
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" /></svg>
 }
 
-export default function AccountPage() {
-  const account = demoAccount
+export default function AccountPage({ account, onAuthenticate, onLogout }: AccountPageProps) {
+  if (!account) return <AccountAuth onAuthenticate={onAuthenticate} />
+
   const confirmedReports = account.reports.filter((report) => getReportCommunityStatus(report.feedback) === 'confirmed').length
   const correctFeedback = account.reports.reduce((total, report) => total + report.feedback.correctVotes, 0)
   const helpfulFeedback = account.reports.reduce((total, report) => total + report.feedback.helpfulVotes, 0)
@@ -39,15 +48,17 @@ export default function AccountPage() {
     <section className="app-page profile-page">
       <header className="page-header">
         <div><p>Hồ sơ & thiết lập</p><h1>Cá nhân</h1></div>
+        <button className="account-logout-button" type="button" onClick={onLogout}>Đăng xuất</button>
       </header>
 
-      <p className="account-demo-note">Dữ liệu minh họa · Chưa kết nối backend hoặc tài khoản thật</p>
+      <p className="account-demo-note">Phiên demo · Thông tin chỉ được giữ tạm trong bộ nhớ</p>
 
       <div className="profile-card">
         <div className="avatar">{account.initials}</div>
         <div className="account-identity">
           <h2>{account.displayName}</h2>
           <p>{account.memberSince}</p>
+          {account.email && <p className="account-email">{account.email}</p>}
         </div>
         {account.contributorStatus === 'verified' && (
           <span className="contributor-badge"><VerifiedMark /> Đã kiểm chứng</span>

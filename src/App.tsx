@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useState } from 'react'
 import { alerts, severityMeta } from './features/alerts/alert-data'
+import type { AccountProfile } from './features/account/account-data'
 import type { FloodAlert, Severity } from './features/alerts/alert-data'
 import AccountPage from './features/account/AccountPage'
 import FloodMap from './features/map/FloodMap'
+import RoutePage from './features/routes/RoutePage'
 
 function Icon({
   name,
@@ -60,6 +62,7 @@ function PageHeader({ title, subtitle }: { title: string; subtitle: string }) {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('map')
+  const [accountSession, setAccountSession] = useState<AccountProfile | null>(null)
   const [activeFilter, setActiveFilter] = useState<'all' | Severity>('all')
   const [selectedAlert, setSelectedAlert] = useState<FloodAlert | null>(alerts[0])
   const [panelOpen, setPanelOpen] = useState(true)
@@ -67,7 +70,6 @@ export default function App() {
   const [reportSent, setReportSent] = useState(false)
   const [photo, setPhoto] = useState<string | null>(null)
   const [location, setLocation] = useState('Đang xác định vị trí...')
-  const [routeReady, setRouteReady] = useState(false)
 
   const visibleAlerts = useMemo(
     () => alerts.filter((alert) => activeFilter === 'all' || alert.severity === activeFilter),
@@ -106,12 +108,16 @@ export default function App() {
   return (
     <main className="app-shell">
       <section className="phone-frame">
-        <FloodMap
-          alerts={visibleAlerts}
-          selectedAlertId={selectedAlert?.id ?? null}
-          onSelectAlert={selectAlert}
-        />
-        <div className="map-shade" />
+        {tab === 'map' && (
+          <>
+            <FloodMap
+              alerts={visibleAlerts}
+              selectedAlertId={selectedAlert?.id ?? null}
+              onSelectAlert={selectAlert}
+            />
+            <div className="map-shade" />
+          </>
+        )}
 
         {tab === 'map' && <>
           <header className="top-bar">
@@ -120,6 +126,9 @@ export default function App() {
             <button className="icon-button has-badge" aria-label="Thông báo"><Icon name="bell" /><i /></button>
           </header>
           <div className="live-status"><span /> TRỰC TIẾP <b>{alerts.length} tuyến đang ngập</b></div>
+          <a className="map-data-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+            © OpenStreetMap contributors
+          </a>
           <div className="map-tools">
             <button aria-label="Về vị trí của tôi" onClick={locate}><Icon name="location" /></button>
             <button aria-label="Chọn lớp bản đồ"><Icon name="layers" /></button>
@@ -146,22 +155,15 @@ export default function App() {
           <div className="page-alert-list">{alerts.map((alert) => <AlertCard key={alert.id} alert={alert} onClick={() => goToAlert(alert)} />)}</div>
         </section>}
 
-        {tab === 'route' && <section className="app-page route-page">
-          <PageHeader title="Tìm đường an toàn" subtitle="Tự động tránh tuyến đang ngập" />
-          <div className="route-inputs">
-            <span className="route-dots"><i /><i /><i /></span>
-            <label><small>Điểm bắt đầu</small><input defaultValue="Vị trí của bạn" /></label>
-            <label><small>Điểm đến</small><input placeholder="Bạn muốn đi đâu?" /></label>
-          </div>
-          <button className="primary-button" onClick={() => setRouteReady(true)}><Icon name="route" size={19} /> Tìm lộ trình an toàn</button>
-          {routeReady ? <div className="route-result">
-            <div className="route-visual"><span className="route-path" /><i className="start-dot" /><i className="end-dot" /><span className="blocked-road">Đường ngập</span></div>
-            <div className="route-choice"><div><span>Khuyến nghị · tránh 3 điểm ngập</span><strong>26 phút <small>· 8,4 km</small></strong></div><button>Bắt đầu</button></div>
-            <p><Icon name="shield" size={17} /> Lộ trình ưu tiên đường cao, không đi qua vùng ngập đã xác nhận.</p>
-          </div> : <div className="route-empty"><span><Icon name="route" size={32} /></span><h2>Đi an toàn hơn khi trời mưa</h2><p>Nhập điểm đến, ứng dụng sẽ đối chiếu tất cả cảnh báo để đề xuất đường tránh.</p></div>}
-        </section>}
+        {tab === 'route' && <RoutePage />}
 
-        {tab === 'profile' && <AccountPage />}
+        {tab === 'profile' && (
+          <AccountPage
+            account={accountSession}
+            onAuthenticate={(account) => setAccountSession(account)}
+            onLogout={() => setAccountSession(null)}
+          />
+        )}
 
         <nav className="bottom-nav">
           <button className={tab === 'map' ? 'active' : ''} onClick={() => setTab('map')}><Icon name="home" /><span>Bản đồ</span></button>
