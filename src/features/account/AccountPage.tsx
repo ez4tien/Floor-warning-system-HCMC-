@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { demoAccount, getReportCommunityStatus } from './account-data'
-import type { AccountProfile } from './account-data'
+import type { AccountProfile, ReportCommunityStatus } from './account-data'
 import AccountAuth from './AccountAuth'
 
 type AccountPageProps = {
@@ -38,11 +39,28 @@ function AccountSettingIcon({ kind }: { kind: 'bell' | 'shield' | 'settings' }) 
 }
 
 export default function AccountPage({ account, onAuthenticate, onLogout }: AccountPageProps) {
+  const [reportFilter, setReportFilter] = useState<'all' | ReportCommunityStatus>('all')
+
   if (!account) return <AccountAuth onAuthenticate={onAuthenticate} />
 
   const confirmedReports = account.reports.filter((report) => getReportCommunityStatus(report.feedback) === 'confirmed').length
   const correctFeedback = account.reports.reduce((total, report) => total + report.feedback.correctVotes, 0)
   const helpfulFeedback = account.reports.reduce((total, report) => total + report.feedback.helpfulVotes, 0)
+  const reportCounts: Record<'all' | ReportCommunityStatus, number> = {
+    all: account.reports.length,
+    confirmed: account.reports.filter((report) => getReportCommunityStatus(report.feedback) === 'confirmed').length,
+    pending: account.reports.filter((report) => getReportCommunityStatus(report.feedback) === 'pending').length,
+    disputed: account.reports.filter((report) => getReportCommunityStatus(report.feedback) === 'disputed').length,
+  }
+  const reportFilters: { id: 'all' | ReportCommunityStatus; label: string }[] = [
+    { id: 'all', label: 'Tất cả' },
+    { id: 'confirmed', label: 'Đã xác nhận' },
+    { id: 'pending', label: 'Chờ xác minh' },
+    { id: 'disputed', label: 'Cần xem lại' },
+  ]
+  const filteredReports = account.reports.filter((report) =>
+    reportFilter === 'all' || getReportCommunityStatus(report.feedback) === reportFilter,
+  )
 
   return (
     <section className="app-page profile-page">
@@ -66,6 +84,15 @@ export default function AccountPage({ account, onAuthenticate, onLogout }: Accou
       </div>
       <p className="badge-explanation">Ghi nhận quá trình đóng góp; không đảm bảo mọi báo cáo mới đều chính xác.</p>
 
+      <section className="account-details" aria-labelledby="account-details-title">
+        <h2 id="account-details-title">Thông tin tài khoản</h2>
+        <dl>
+          <div><dt>Email</dt><dd>{account.email || 'Chưa cập nhật'}</dd></div>
+          <div><dt>Thành viên từ</dt><dd>{account.memberSince.replace(/^Tham gia\s*/i, '')}</dd></div>
+          <div><dt>Trạng thái đóng góp</dt><dd>{account.contributorStatus === 'verified' ? 'Đã kiểm chứng' : account.contributorStatus === 'under-review' ? 'Đang xem xét' : 'Chưa kiểm chứng'}</dd></div>
+        </dl>
+      </section>
+
       <div className="contribution">
         <div><strong>{account.reports.length.toString().padStart(2, '0')}</strong><span>Báo cáo</span></div>
         <div><strong>{confirmedReports.toString().padStart(2, '0')}</strong><span>Được xác nhận</span></div>
@@ -77,8 +104,21 @@ export default function AccountPage({ account, onAuthenticate, onLogout }: Accou
         <span>Đánh giá từ cộng đồng</span>
       </div>
       <p className="report-status-note">Nhãn demo cần ít nhất 5 lượt đánh giá đúng/sai; lượt “hữu ích” được tính riêng.</p>
-      <div className="account-report-list">
-        {account.reports.map((report) => (
+      <div className="report-filter-list" role="group" aria-label="Lọc báo cáo theo trạng thái">
+        {reportFilters.map((filter) => (
+          <button
+            aria-pressed={reportFilter === filter.id}
+            className={reportFilter === filter.id ? 'active' : ''}
+            key={filter.id}
+            onClick={() => setReportFilter(filter.id)}
+            type="button"
+          >
+            {filter.label}<span>{reportCounts[filter.id]}</span>
+          </button>
+        ))}
+      </div>
+      <div className="account-report-list" aria-live="polite">
+        {filteredReports.length > 0 ? filteredReports.map((report) => (
           <article className="account-report-card" key={report.id}>
             <div className="account-report-heading">
               <ReportStatus status={getReportCommunityStatus(report.feedback)} />
@@ -92,7 +132,11 @@ export default function AccountPage({ account, onAuthenticate, onLogout }: Accou
               {report.feedback.incorrectVotes > 0 && <span><b>{report.feedback.incorrectVotes}</b> không đúng</span>}
             </div>
           </article>
-        ))}
+        )) : (
+          <p className="account-empty-reports">
+            {account.reports.length === 0 ? 'Bạn chưa có báo cáo nào.' : 'Không có báo cáo trong danh mục này.'}
+          </p>
+        )}
       </div>
 
       <h3 className="settings-title">Thiết lập trên thiết bị</h3>
