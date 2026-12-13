@@ -395,6 +395,12 @@
 .contributor-badge { padding: 6px 8px; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(255,255,255,.25); border-radius: 20px; color: #d3f0e2; background: rgba(255,255,255,.1); font-size: 8px; font-weight: 700; white-space: nowrap; }
 .contributor-badge svg { width: 15px; height: 15px; }
 .badge-explanation { margin: 7px 3px 0; color: #76847d; font-size: 8px; line-height: 1.5; }
+.account-details { margin-top: 14px; padding: 13px; border: 1px solid #e1e7e3; border-radius: 16px; background: white; }
+.account-details h2 { margin-bottom: 10px; font-size: 11px; font-weight: 800; }
+.account-details dl { display: grid; gap: 9px; }
+.account-details dl > div { display: grid; grid-template-columns: minmax(88px, .7fr) 1.3fr; gap: 10px; align-items: start; }
+.account-details dt { color: #78867f; font-size: 8px; }
+.account-details dd { overflow-wrap: anywhere; color: #203d31; font-size: 8px; font-weight: 700; text-align: right; }
 .contribution { margin: 12px 0 19px; padding: 14px 5px; display: grid; grid-template-columns: repeat(3,1fr); border: 1px solid #e1e7e3; border-radius: 16px; background: white; text-align: center; }
 .contribution div + div { border-left: 1px solid #e6ebe8; }
 .contribution strong, .contribution span { display: block; }
@@ -404,7 +410,12 @@
 .account-section-title { margin-bottom: 9px; }
 .account-section-title span { font-size: 8px; }
 .report-status-note { margin: -4px 0 9px; color: #78867f; font-size: 8px; line-height: 1.5; }
+.report-filter-list { margin-bottom: 9px; display: flex; flex-wrap: wrap; gap: 6px; }
+.report-filter-list button { padding: 6px 8px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid #e1e7e3; border-radius: 20px; color: #637168; background: white; font-size: 8px; font-weight: 700; }
+.report-filter-list button.active { border-color: #147b59; color: #147b59; background: #e8f3ed; }
+.report-filter-list button span { min-width: 14px; padding: 1px 3px; border-radius: 9px; color: inherit; background: rgba(20,123,89,.1); text-align: center; }
 .account-report-list { margin-bottom: 20px; display: grid; gap: 8px; }
+.account-empty-reports { padding: 18px 12px; border: 1px dashed #d8e1db; border-radius: 14px; color: #78867f; background: white; font-size: 9px; text-align: center; }
 .account-report-card { padding: 12px; border: 1px solid #e1e7e3; border-radius: 15px; background: white; }
 .account-report-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .report-status { padding: 4px 7px; border-radius: 10px; font-size: 7px; font-weight: 800; }
